@@ -1,0 +1,847 @@
+/* =========================================================================
+   PortfolioXP — Windows XP Luna theme reincarnated as a Hogwarts desktop.
+   ========================================================================= */
+
+:root{
+  --xp-blue-1: #0a1f6e;
+  --xp-blue-2: #1958d6;
+  --xp-blue-3: #4f9bff;
+  --xp-titlebar-text: #ffffff;
+
+  --window-bg: #ece9d8;
+  --window-border: #0a1f6e;
+  --window-body-border: #7f9bce;
+
+  --taskbar-1: #0a1f6e;
+  --taskbar-2: #1958d6;
+  --taskbar-3: #3a8dff;
+
+  --start-1: #2e7d32;
+  --start-2: #5cb860;
+  --start-glow: #d4af37;
+
+  --gold: #d4af37;
+  --gold-light: #f1d98b;
+  --parchment: #f6efd8;
+  --parchment-dark: #e6d9ab;
+  --ink: #241a0f;
+  --maroon: #7b1e2b;
+  --forest: #114b2e;
+
+  --radius-window: 9px;
+  /* Tahoma was the real Windows XP system font (Segoe UI only arrived with
+     Vista) — used everywhere except the window titlebars and Start button,
+     which keep --font-display for the Hogwarts touch. */
+  --font-ui: "Tahoma", "Segoe UI", Verdana, "Trebuchet MS", sans-serif;
+  --font-display: "Cinzel", "Trebuchet MS", serif;
+}
+
+*{ box-sizing: border-box; }
+
+html, body{
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Cursor SVGs are drawn diagonally with raw coordinates (no `rotate()`
+   transform) so the declared hotspot — the last two numbers before the
+   fallback keyword — lines up exactly with the drawn tip. A rotated
+   `<g>` bakes its rotation into the rendered pixels, but the hotspot
+   coordinates are read against that same rendered image, not the
+   pre-rotation geometry — get that wrong and the visible cursor and the
+   actual click point drift apart, which is what happened before. */
+body{
+  font-family: var(--font-ui);
+  background: #10163a;
+  color: var(--ink);
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M4 4 L22 22' stroke='%235C3A21' stroke-width='4' stroke-linecap='round'/><path d='M14 14 L30 17 L27 29 L21 23 L16 30 L9 21 Z' fill='%23C9A227' stroke='%238a6a17' stroke-width='0.6' stroke-linejoin='round'/></svg>") 4 4, auto;
+}
+
+a, button, .clickable, .icon-btn, .desktop-icon, .win-btn, .taskbar-app, .start-menu-item, #start-button{
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M5 25 L21 9' stroke='%235C3A21' stroke-width='3' stroke-linecap='round'/><path d='M18 8 L26 2 L28 4 L22 12 Z' fill='%23FFD86B' stroke='%23b8860b' stroke-width='0.4' stroke-linejoin='round'/><path d='M25 0 L25.8 2.1 L28 3 L25.8 3.9 L25 6 L24.2 3.9 L22 3 L24.2 2.1 Z' fill='%23FFF3B0'/></svg>") 21 9, pointer;
+}
+
+/* ============================= LOADING SCREEN ========================= */
+
+#loading-screen{
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.08), transparent 45%),
+    linear-gradient(180deg, #0a0f2e 0%, #131a4a 45%, #1c2560 100%);
+  overflow: hidden;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#loading-screen.fade-out{ opacity: 0; visibility: hidden; pointer-events: none; }
+
+.loading-stars{
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 80% 10%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 60% 70%, #fff, transparent),
+    radial-gradient(2px 2px at 30% 80%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 90% 60%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 45% 35%, #fff, transparent),
+    radial-gradient(2px 2px at 15% 55%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 70% 85%, #fff, transparent);
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+  opacity: 0.7;
+}
+@keyframes twinkle{ from{ opacity: 0.35; } to{ opacity: 0.85; } }
+
+.loading-flyer{
+  position: absolute;
+  top: 28%;
+  left: -10%;
+  font-size: 2.6rem;
+  white-space: nowrap;
+  animation: fly-across 3.2s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(255,255,255,0.35));
+}
+.loading-flyer .wizard{ display: inline-block; transform: scaleX(-1); }
+.loading-flyer .broom{ display: inline-block; margin-left: -14px; transform: rotate(20deg) scaleX(-1); }
+@keyframes fly-across{
+  0%{ transform: translate(0, 0) rotate(0deg); }
+  25%{ transform: translate(35vw, -6vh) rotate(-4deg); }
+  50%{ transform: translate(70vw, 4vh) rotate(3deg); }
+  75%{ transform: translate(105vw, -4vh) rotate(-2deg); }
+  100%{ transform: translate(140vw, 0) rotate(0deg); }
+}
+
+.loading-copy{ position: relative; z-index: 1; text-align: center; color: var(--gold-light); }
+.loading-title{
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  margin: 0 0 16px;
+  text-shadow: 0 0 12px rgba(212,175,55,0.6);
+}
+.dots span{ animation: dot-blink 1.4s infinite; opacity: 0; }
+.dots span:nth-child(2){ animation-delay: 0.2s; }
+.dots span:nth-child(3){ animation-delay: 0.4s; }
+@keyframes dot-blink{ 0%,100%{ opacity:0; } 50%{ opacity:1; } }
+
+.loading-bar-track{
+  width: min(320px, 70vw);
+  height: 14px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(212,175,55,0.5);
+  overflow: hidden;
+  margin: 0 auto;
+}
+.loading-bar-fill{
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  box-shadow: 0 0 10px var(--gold);
+  transition: width 0.25s ease;
+}
+.loading-subtext{
+  margin-top: 12px;
+  font-size: 0.78rem;
+  opacity: 0.75;
+  font-style: italic;
+}
+
+/* ================================ DESKTOP ============================== */
+
+#desktop{
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: #1a2a6c; /* fallback shown for an instant before #wallpaper paints */
+}
+
+/* --------------------------------- Wallpaper ----------------------------- */
+/* Static — no more weather cycling. Drop your image at assets/wallpaper.jpg
+   and it's used directly; the gradient layers underneath are only a
+   fallback and simply won't show once the photo loads (CSS background
+   layers degrade independently, no onerror needed). Sits at z-index:0 so
+   it always stays behind the icons (5) and windows (10). */
+#wallpaper{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Path is ../assets/... , not assets/... — url() in a stylesheet
+     resolves relative to the CSS file itself (css/style.css), not the
+     page, and assets/ is a sibling of css/, not nested inside it. */
+  /* Photo uses `cover`, positioned toward the bottom so the crop eats into
+     the (plentiful) sky rather than the dirt-bike rider near the bottom
+     edge of the source image, who'd otherwise get cut off on wide screens. */
+  background-image:
+    url("../assets/wp5470268.jpg"),
+    linear-gradient(180deg, #1a2a6c 0%, #2f4090 35%, #4a63b0 55%, #7d9bd1 68%, #bcd4e8 78%),
+    linear-gradient(180deg, transparent 78%, #16321a 78%, #0d2016 100%);
+  background-size: cover, cover, cover;
+  background-position: center bottom, center, center;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+}
+#desktop::before{
+  /* distant castle silhouette */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 21%;
+  height: 26vh;
+  background-color: #0c1830;
+  opacity: 0.55;
+  clip-path: polygon(
+    0% 100%, 0% 70%, 4% 70%, 4% 40%, 8% 40%, 8% 20%, 10% 20%, 10% 40%, 14% 40%, 14% 60%,
+    20% 60%, 20% 30%, 22% 30%, 22% 10%, 24% 30%, 26% 30%, 26% 60%, 34% 60%, 34% 45%, 37% 45%,
+    37% 25%, 39% 5%, 41% 25%, 41% 45%, 44% 45%, 44% 60%, 52% 60%, 52% 35%, 55% 35%, 55% 15%,
+    57% 35%, 60% 35%, 60% 60%, 68% 60%, 68% 42%, 72% 42%, 72% 22%, 74% 22%, 74% 42%, 78% 42%,
+    78% 60%, 86% 60%, 86% 38%, 90% 38%, 90% 18%, 92% 18%, 92% 38%, 96% 38%, 96% 65%, 100% 65%,
+    100% 100%
+  );
+}
+#desktop::after{
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 15%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 22% 8%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 40% 18%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 60% 6%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 75% 14%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 90% 10%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 50% 25%, #fff, transparent);
+  opacity: 0.8;
+  animation: twinkle 3s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+/* ---------------------------- Desktop icons ---------------------------- */
+
+.desktop-icons{
+  position: absolute;
+  top: 18px; left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 5;
+}
+.desktop-icon{
+  width: 84px;
+  background: transparent;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 3px;
+  text-align: center;
+}
+.desktop-icon:hover, .desktop-icon:focus-visible{
+  background: rgba(20, 60, 160, 0.35);
+  border: 1px dotted rgba(255,255,255,0.5);
+  outline: none;
+}
+.desktop-icon .icon-glyph{
+  font-size: 2rem;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+}
+.desktop-icon .icon-label{
+  color: #fff;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  text-shadow: 1px 1px 2px #000, 0 0 4px rgba(0,0,0,0.8);
+}
+
+/* ================================ WINDOWS =============================== */
+
+/* Spans the whole desktop so windows can be positioned anywhere, but it
+   must not swallow clicks meant for the desktop icons behind it (z-index:5)
+   — only actual window elements re-enable pointer-events. */
+#windows-container{ position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+
+.xp-window{
+  pointer-events: auto;
+  position: absolute;
+  min-width: 300px;
+  min-height: 200px;
+  background: var(--window-bg);
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-window) var(--radius-window) 4px 4px;
+  box-shadow: 4px 6px 22px rgba(0,0,0,0.45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.xp-window.hidden{ display: none; }
+.xp-window.maximized{
+  top: 0 !important; left: 0 !important;
+  width: 100% !important; height: calc(100% - 42px) !important;
+  border-radius: 0;
+}
+
+.title-bar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 4px 8px;
+  background: linear-gradient(180deg, var(--xp-blue-3) 0%, var(--xp-blue-2) 45%, var(--xp-blue-1) 100%);
+  color: var(--xp-titlebar-text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.4px;
+  user-select: none;
+  border-bottom: 1px solid var(--xp-blue-1);
+}
+.title-bar .title-left{ display: flex; align-items: center; gap: 6px; overflow: hidden; }
+.title-bar .title-icon{ font-size: 1rem; }
+.title-bar .title-text{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 1px 1px 1px rgba(0,0,0,0.5); }
+
+.title-bar-btns{ display: flex; gap: 3px; }
+.win-btn{
+  width: 20px; height: 19px;
+  border: 1px solid rgba(0,0,0,0.4);
+  border-radius: 3px;
+  font-size: 0.65rem;
+  font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+  color: #1a1a1a;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+}
+.win-btn.min{ background: linear-gradient(180deg,#f4d976,#c9a227); }
+.win-btn.max{ background: linear-gradient(180deg,#a9d6ff,#5aa9ff); }
+.win-btn.close{ background: linear-gradient(180deg,#ff9a9a,#b3231e); color:#fff; }
+.win-btn:hover{ filter: brightness(1.15); }
+.win-btn:active{ filter: brightness(0.9); }
+
+.window-body{
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 20px;
+  background: var(--window-bg);
+  border-top: 1px solid #fff;
+}
+.window-body::-webkit-scrollbar{ width: 16px; }
+.window-body::-webkit-scrollbar-track{ background: #d8d5c4; border-left: 1px solid #a9a690; }
+.window-body::-webkit-scrollbar-thumb{ background: linear-gradient(180deg,#7fb1ff,#1958d6); border: 1px solid #0a1f6e; border-radius: 2px; }
+
+/* generic content typography inside windows */
+.window-body h2{
+  font-family: var(--font-display);
+  color: var(--xp-blue-1);
+  border-bottom: 2px solid var(--gold);
+  padding-bottom: 6px;
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+.window-body h3{ margin: 0 0 2px; color: var(--maroon); font-size: 1rem; }
+.window-body p{ line-height: 1.55; margin: 0 0 10px; }
+.window-body ul{ margin: 4px 0 14px; padding-left: 20px; line-height: 1.5; }
+.window-body li{ margin-bottom: 5px; }
+.tagline{ font-style: italic; color: #555; margin-top: -6px; }
+
+.entry-block{
+  background: #fbf8ef;
+  border: 1px solid var(--parchment-dark);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.entry-header{
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap;
+}
+.entry-duration{
+  font-size: 0.78rem;
+  color: #fff;
+  background: var(--forest);
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.entry-meta{ font-size: 0.85rem; color: #6b5a2e; margin-bottom: 6px; }
+
+.tag-row{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag-chip{
+  font-size: 0.68rem;
+  background: var(--gold);
+  color: #3a2b00;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: bold;
+  letter-spacing: 0.3px;
+}
+
+.skills-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.skill-card{ background:#fbf8ef; border:1px solid var(--parchment-dark); border-radius:6px; padding:10px 12px; }
+.skill-card h3{ font-size: 0.92rem; }
+.skill-card p.blurb{ font-size: 0.78rem; color:#6b5a2e; margin: 2px 0 8px; font-style: italic; }
+.chip-list{ display:flex; flex-wrap:wrap; gap:6px; }
+.chip{ background: #e7eefc; border:1px solid #b9cdf2; color:#1958d6; font-size:0.72rem; padding:2px 7px; border-radius: 6px; }
+
+.specialty-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 14px; margin-top: 10px; }
+.specialty-card{
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, #fffdf4, #f6efd8);
+}
+.specialty-card h3{ display:flex; align-items:center; gap:6px; }
+.specialty-card ul{ padding-left: 18px; }
+
+.contact-list{ list-style: none; padding: 0; }
+.contact-list li{ margin-bottom: 8px; }
+.contact-list a{ color: var(--xp-blue-2); text-decoration: none; font-weight: bold; }
+.contact-list a:hover{ text-decoration: underline; }
+
+/* ============================ ERROR DIALOG (easter egg) ================ */
+
+.xp-error-body{ display:flex; gap:14px; align-items:flex-start; }
+.xp-error-icon{ font-size: 2.4rem; flex-shrink:0; }
+.xp-error-actions{ margin-top: 14px; display:flex; justify-content:flex-end; }
+.xp-btn{
+  font-family: var(--font-ui);
+  background: linear-gradient(180deg,#fdfdfd,#d8d8d8);
+  border: 1px solid #7f7f7f;
+  border-radius: 3px;
+  padding: 5px 16px;
+  font-size: 0.82rem;
+}
+.xp-btn:hover{ border-color: var(--xp-blue-2); }
+.xp-btn:active{ background: #cfcfcf; }
+
+/* =============================== TASKBAR ================================ */
+
+#taskbar{
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 42px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  background: linear-gradient(180deg, var(--taskbar-3) 0%, var(--taskbar-2) 55%, var(--taskbar-1) 100%);
+  border-top: 1px solid #7fb1ff;
+  box-shadow: 0 -3px 8px rgba(0,0,0,0.35);
+}
+
+#start-button{
+  display: flex; align-items: center; gap: 6px;
+  height: 32px;
+  padding: 0 14px 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--start-2), var(--start-1));
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 0 0 1px #1e5c22 inset, 0 2px 3px rgba(0,0,0,0.4);
+  text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+}
+#start-button .start-icon{ font-size: 1.1rem; }
+#start-button:hover{ filter: brightness(1.08); }
+#start-button.lit{
+  box-shadow: 0 0 0 1px #1e5c22 inset, 0 0 16px 4px var(--gold-light), 0 2px 3px rgba(0,0,0,0.4);
+}
+
+#start-menu{
+  position: fixed;
+  bottom: 42px;
+  left: 6px;
+  width: 300px;
+  background: var(--window-bg);
+  border: 1px solid var(--xp-blue-1);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 4px 0 18px rgba(0,0,0,0.45);
+  overflow: hidden;
+  z-index: 200;
+}
+#start-menu.hidden{ display:none; }
+.start-menu-header{
+  background: linear-gradient(180deg, var(--xp-blue-3), var(--xp-blue-2));
+  color:#fff;
+  padding: 12px 14px;
+  display:flex; align-items:center; gap: 10px;
+  font-family: var(--font-display);
+}
+.start-menu-header .avatar{ font-size: 1.8rem; }
+.start-menu-header .who small{ display:block; font-weight:normal; font-size:0.7rem; opacity:0.85; }
+.start-menu-list{ list-style:none; margin:0; padding:6px; }
+.start-menu-item{
+  display:flex; align-items:center; gap:10px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: transparent; border:none; width:100%; text-align:left;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+.start-menu-item:hover{ background: linear-gradient(180deg,#cfe2ff,#a9c9ff); }
+.start-menu-item .glyph{ font-size: 1.1rem; width: 20px; text-align:center; }
+.start-menu-footer{
+  border-top: 1px solid var(--parchment-dark);
+  padding: 6px;
+}
+
+#taskbar-apps{ flex: 1; display: flex; gap: 6px; overflow-x: auto; height: 32px; }
+.taskbar-app{
+  display:flex; align-items:center; gap:6px;
+  padding: 0 10px;
+  height: 30px;
+  background: linear-gradient(180deg, #3a7fe0, #1a4fb0);
+  border: 1px solid #0a2c80;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.78rem;
+  max-width: 170px;
+}
+.taskbar-app .glyph{ font-size: 0.95rem; }
+.taskbar-app .lbl{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.taskbar-app.active{ background: linear-gradient(180deg, #163f9c, #0a1f6e); box-shadow: inset 0 0 0 1px var(--gold-light); }
+
+#taskbar-tray{
+  display:flex; align-items:center; gap:10px;
+  color:#fff;
+  font-size:0.78rem;
+  padding: 0 10px;
+  height: 32px;
+  background: rgba(0,0,0,0.15);
+  border-radius: 4px 0 0 4px;
+  border-left: 1px solid rgba(255,255,255,0.25);
+}
+
+/* ============================ CLIPPY EASTER EGG ========================= */
+
+#clippy{
+  position: fixed;
+  right: 22px;
+  bottom: 54px;
+  z-index: 150;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: clippy-bob 2.6s ease-in-out infinite;
+}
+#clippy.hidden{ display:none; }
+.clippy-face{ font-size: 2.6rem; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); }
+.clippy-bubble{
+  background: #fffdf0;
+  border: 1px solid #999;
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 220px;
+  font-size: 0.76rem;
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.3);
+  position: relative;
+}
+.clippy-bubble::after{
+  content:"";
+  position:absolute; right: -14px; bottom: 14px;
+  border: 8px solid transparent;
+  border-left-color: #fffdf0;
+}
+.clippy-actions{ display:flex; gap:6px; margin-top:8px; justify-content:flex-end; }
+.clippy-actions button{
+  font-size: 0.68rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #999;
+  background: linear-gradient(180deg,#fff,#e2e2e2);
+}
+@keyframes clippy-bob{ 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-6px);} }
+
+/* ============================ SPELL FLASH ================================ */
+
+#spell-flash{
+  position: fixed; inset: 0; z-index: 500;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(120,255,140,0.85), rgba(20,140,60,0.15) 55%, transparent 75%);
+  opacity: 0;
+}
+#spell-flash.zap{ animation: zap 0.65s ease-out; }
+#spell-flash.hidden{ display:none; }
+@keyframes zap{
+  0%{ opacity: 0; }
+  15%{ opacity: 1; }
+  100%{ opacity: 0; }
+}
+
+/* ======================== DESKTOP DECOR (sticker layer) ================== */
+/* Sits above the wallpaper (z:0) but below the desktop icons (z:5) so icons
+   stay reachable. */
+
+#desktop-decor{
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.too-blessed-sticker{
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 210px;
+}
+.too-blessed-sticker img{
+  display: block;
+  width: 100%;
+  box-shadow: 3px 5px 12px rgba(0,0,0,0.45);
+}
+
+/* ============================ ESCAPE THE SIMULATION ====================== */
+/* The photo already has "i must escape this simulation" written on it, so
+   the whole image is the button — no redundant button chrome. The warning
+   travels with it as one unit, repositioned at random on every load by
+   positionEscapeSim() in script.js (never over the icon column), so
+   clicking it opens the cascading error stack (triggerCascadingError)
+   wherever it happens to be. */
+
+.escape-sim-block{
+  position: absolute;
+  /* left/top set at runtime by positionEscapeSim() so the whole unit —
+     warning + image — lands somewhere new each visit, together. */
+  width: 190px;
+  text-align: center;
+  pointer-events: none;
+}
+.escape-warning{
+  margin: 0 0 6px;
+  font-family: var(--font-ui);
+  font-weight: bold;
+  font-size: 0.82rem;
+  color: #b3231e;
+}
+.escape-sim-btn{
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  pointer-events: auto;
+}
+.escape-sim-btn img{
+  display: block;
+  width: 100%;
+  border: 1px solid #0a1f6e;
+  box-shadow: 2px 3px 8px rgba(0,0,0,0.4);
+}
+
+/* ============================ WINDOWS 95 ERROR CHROME ==================== */
+/* Shared by the static snail-help desktop sticker and the dynamically
+   spawned cascading error popups (see triggerCascadingError in script.js).
+   Sparkly blue titlebar + marbled body is the "Windows 95 error" reference
+   image's look, built entirely from gradients. */
+
+.win95-titlebar{
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 6px 4px 10px;
+  background-color: #1c3fd0;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.9) 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(255,255,255,0.55) 1px, transparent 1.4px);
+  background-size: 14px 14px, 9px 9px;
+  background-position: 0 0, 5px 6px;
+  border: 2px solid #06154f;
+  border-bottom: none;
+}
+.win95-title{
+  font-family: var(--font-ui);
+  font-weight: bold;
+  font-size: 0.8rem;
+  color: #fff;
+  text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+}
+.win95-close{
+  width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: bold;
+  color: #fff;
+  background-color: #d21f1f;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1.3px);
+  background-size: 6px 6px;
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+.win95-body{
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  background-color: #d9d9d9;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.7) 1px, transparent 1.3px);
+  background-size: 10px 10px;
+  border: 2px solid #06154f;
+  border-top: none;
+}
+/* The real screenshot, not a redrawn dialog — two transparent buttons sit
+   exactly over its "help" and close-X pixels (percentages of the image's
+   own box, so they track it regardless of screen size). */
+.snail-sticker{
+  position: absolute;
+  left: 120px; /* clear of the desktop-icon column */
+  top: 20%;
+  width: 190px;
+  pointer-events: auto;
+}
+.snail-sticker img{
+  display: block;
+  width: 100%;
+  box-shadow: 3px 5px 12px rgba(0,0,0,0.5);
+}
+.snail-overlay{
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+.snail-overlay-help{ left: 13%; top: 79%; width: 32%; height: 14%; }
+.snail-overlay-close{ left: 84%; top: 1%; width: 15%; height: 13%; }
+
+#cascade-error-stack{ position: fixed; inset: 0; z-index: 600; pointer-events: none; }
+
+.win95-dialog{
+  position: absolute;
+  width: 230px;
+  pointer-events: auto;
+}
+.win95-dialog .win95-body{ flex-direction: column; align-items: stretch; text-align: center; }
+.win95-msg{
+  margin: 0 0 10px;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  color: #1a1a1a;
+}
+.win95-buttons{ display: flex; gap: 6px; justify-content: center; }
+.win95-btn{
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  background: linear-gradient(180deg, #fdfdfd, #d8d8d8);
+  border: 1px outset #fff;
+  border-radius: 2px;
+}
+.win95-btn:active{ border-style: inset; }
+.win95-btn.abort{ font-weight: bold; }
+
+/* ================================ CAT STICKER ============================= */
+/* Sits fixed just above the taskbar, bottom-right, "sticking" to it.
+   Drop the real pixel-art file at assets/cat.png; falls back to an emoji. */
+
+.cat-sticker{
+  position: fixed;
+  right: 8px;
+  bottom: 42px;
+  width: 102px; height: 102px;
+  z-index: 60;
+  pointer-events: none;
+}
+.cat-sticker img{
+  width: 100%; height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.5));
+}
+.cat-sticker .cat-fallback{
+  display: none;
+  font-size: 2.6rem;
+  filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.5));
+}
+.cat-sticker.img-missing img{ display: none; }
+.cat-sticker.img-missing .cat-fallback{ display: block; }
+
+/* ================================ STICKY NOTES ============================ */
+/* Draggable Post-its. Content comes from STICKERS_DATA.notes in script.js —
+   add an entry there and a new note appears, fully yours to edit. */
+
+#sticky-notes{ position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+
+.sticky-note{
+  position: absolute;
+  width: 168px;
+  pointer-events: auto;
+  box-shadow: 3px 5px 12px rgba(0,0,0,0.45);
+}
+.sticky-note-title{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #f4f2e8, #ddd9c4);
+  border: 1px solid #9c9576;
+  border-bottom: none;
+  padding: 3px 8px;
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: bold;
+  color: #4a4530;
+}
+.sticky-note-body{
+  min-height: 90px;
+  padding: 10px 12px 14px;
+  border: 1px solid #9c9576;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  white-space: pre-line;
+  color: #2b2015;
+}
+.sticky-note.tone-yellow .sticky-note-body{ background: #fdf3a3; }
+.sticky-note.tone-pink .sticky-note-body{ background: #ffd3e6; }
+.sticky-note.tone-blue .sticky-note-body{ background: #cfeaff; }
+.sticky-note.tone-green .sticky-note-body{ background: #d8f5c9; }
+
+/* ================================ GRAIN OVERLAY ============================ */
+
+#grain-overlay{
+  position: fixed;
+  inset: 0;
+  z-index: 450;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-repeat: repeat;
+}
+
+/* ================================ MISC =================================== */
+
+.hidden{ display: none !important; }
+
+/* =============================== RESPONSIVE =============================== */
+
+@media (max-width: 760px){
+  .desktop-icons{ top: 10px; left: 6px; gap: 2px; }
+  .desktop-icon{ width: 72px; }
+  .desktop-icon .icon-glyph{ font-size: 1.6rem; }
+  .desktop-icon .icon-label{ font-size: 0.64rem; }
+
+  .xp-window{
+    top: 6px !important; left: 3vw !important;
+    width: 94vw !important;
+    height: calc(100% - 60px) !important;
+  }
+  .window-body{ padding: 12px 14px 16px; }
+  #start-menu{ width: 86vw; left: 3vw; }
+  #clippy{ right: 8px; bottom: 50px; }
+  .clippy-bubble{ width: 170px; }
+
+  .sticky-note{ width: 136px; }
+
+  /* The desktop is crowded enough on small screens — tuck the novelty
+     stickers away rather than stacking them on the icon column/taskbar. */
+  .escape-sim-block, .snail-sticker, .too-blessed-sticker{ display: none; }
+  .cat-sticker{ width: 40px; height: 40px; }
+}
+
+@media (max-width: 420px){
+  #start-button .start-label{ display:none; }
+  #taskbar-tray .tray-icons{ display:none; }
+}

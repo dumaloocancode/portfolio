@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Parthsarathi Dwivedi — PortfolioXP</title>
+<meta name="description" content="Parthsarathi Dwivedi's portfolio: a Windows XP desktop that got hexed by a Hogwarts first-year and never quite recovered." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%F0%9F%AA%84%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ================= LOADING SCREEN ================= -->
+<div id="loading-screen" aria-live="polite">
+  <div class="loading-stars" aria-hidden="true"></div>
+  <div class="loading-flyer" aria-hidden="true">
+    <span class="wizard">🧙</span><span class="broom">🧹</span>
+    <span class="sparkle-trail"></span>
+  </div>
+  <div class="loading-copy">
+    <p class="loading-title">Summoning Portfolio<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+    <div class="loading-bar-track"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
+    <p class="loading-subtext" id="loading-subtext">Untangling Ethernet cables with a Severing Charm…</p>
+  </div>
+</div>
+
+<!-- ================= DESKTOP ================= -->
+<div id="desktop">
+
+  <!-- Static wallpaper. Drop your image at assets/wallpaper.jpg — see the
+       #wallpaper rule in style.css for the gradient shown until it exists. -->
+  <div id="wallpaper" aria-hidden="true"></div>
+
+  <div id="desktop-decor">
+    <div class="too-blessed-sticker" id="too-blessed-sticker">
+      <img src="assets/too-blessed.jpg" alt="too blessed 2 be stressed"
+           onerror="this.closest('.too-blessed-sticker').classList.add('hidden')" />
+    </div>
+
+    <!-- Warning + image move together as one unit — position is randomized
+         on load by positionEscapeSim() in script.js so it lands somewhere
+         new (never over the icon column) each visit. The image already has
+         "i must escape this simulation" on it, so the whole photo is the
+         button; clicking it triggers the cascading error stack. -->
+    <div class="escape-sim-block" id="escape-sim-block">
+      <p class="escape-warning">ABSOLUTELY DO NOT CLICK!!</p>
+      <button type="button" class="escape-sim-btn" id="escape-sim-btn">
+        <img src="assets/escape-simulation.webp" alt="I must escape this simulation" />
+      </button>
+    </div>
+
+    <!-- The real screenshot, with two invisible buttons laid exactly over
+         its "help" and close-X pixels rather than redrawing the dialog. -->
+    <div class="snail-sticker" id="snail-help-sticker">
+      <img src="assets/windows-help.webp" alt="Windows 95 error dialog with a snail carrying a letter" />
+      <button type="button" class="snail-overlay snail-overlay-close" id="snail-close-btn" aria-label="Close"></button>
+      <button type="button" class="snail-overlay snail-overlay-help" id="snail-help-btn" aria-label="Help"></button>
+    </div>
+  </div>
+
+  <div class="desktop-icons" id="desktop-icons"></div>
+
+  <div id="sticky-notes"></div>
+
+  <div id="windows-container"></div>
+
+  <!-- Inline onerror (not an addEventListener) so the fallback can't lose
+       the race against a local 404, which resolves almost instantly. -->
+  <div class="cat-sticker" id="cat-sticker">
+    <img id="cat-photo" src="assets/cat.png" alt=""
+         onerror="this.closest('.cat-sticker').classList.add('img-missing')" />
+    <span class="cat-fallback" aria-hidden="true">🐱</span>
+  </div>
+
+  <!-- Boot-time speech bubble easter egg -->
+  <div id="clippy" class="hidden">
+    <div class="clippy-bubble">
+      <p>It looks like you're viewing a résumé. Would you like help pretending you read all of it?</p>
+      <div class="clippy-actions">
+        <button id="clippy-yes">Yes, obviously</button>
+        <button id="clippy-no">I read every word</button>
+      </div>
+    </div>
+    <div class="clippy-face">🦉</div>
+  </div>
+
+  <!-- Spell-flash overlay for easter eggs -->
+  <div id="spell-flash" class="hidden" aria-hidden="true"></div>
+
+  <!-- Subtle photographic grain over the whole desktop -->
+  <div id="grain-overlay" aria-hidden="true"></div>
+
+  <!-- ================= TASKBAR ================= -->
+  <div id="taskbar">
+    <button id="start-button" aria-haspopup="true" aria-expanded="false">
+      <span class="start-icon">🪄</span><span class="start-label">Lumos</span>
+    </button>
+    <div id="start-menu" class="hidden"></div>
+    <div id="taskbar-apps" role="tablist" aria-label="Open windows"></div>
+    <div id="taskbar-tray">
+      <span class="tray-icons" title="All charms operating normally">🛡️ 🔊 📶</span>
+      <span id="clock"></span>
+    </div>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+</body>
+</html>
